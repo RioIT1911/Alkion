@@ -71,7 +71,7 @@ test-bundles-check:
 # start: the app as it is, freshly installed, for 30 seconds.
 # restore, after save and with its ALKION_OUTPUT: that backup in a fresh install.
 # The last three build the app first, unless IOS_APP names a built one.
-.PHONY: test-ios-simulator build-ios-simulator save-ios-backup start-ios-simulator restore-ios-backup
+.PHONY: build-ios-unsigned test-ios-simulator build-ios-simulator save-ios-backup start-ios-simulator restore-ios-backup
 IOS_SIMULATOR_APP := build/ios/iphonesimulator/Runner.app
 IOS_APP ?=
 IOS_SIMULATOR_BUILD = $(FLUTTER) build ios --simulator --debug --no-pub
@@ -88,6 +88,10 @@ test-ios-simulator: $(L10N_OUTPUT)
 	$(IOS_SIMULATOR_CHECK)
 	$(FLUTTER) build ios --simulator --debug --no-pub --target integration_test/app_flow.dart --dart-define=ALKION_OUTPUT="$${ALKION_OUTPUT}"
 	python3 integration_test/ios_simulator.py flow --simulator "$${SIMULATOR}" --app $(IOS_SIMULATOR_APP) --output "$${ALKION_OUTPUT}"
+# A release build for a real iPhone, without signing: sign it before installing.
+build-ios-unsigned: $(L10N_OUTPUT)
+	$(FLUTTER) build ios --release --no-codesign --no-pub
+
 build-ios-simulator: $(L10N_OUTPUT)
 	$(IOS_SIMULATOR_BUILD)
 save-ios-backup: $(L10N_OUTPUT)

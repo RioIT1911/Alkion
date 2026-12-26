@@ -52,6 +52,13 @@ void main() {
     });
   }
 
+  testWidgets('iOS has a host too', (tester) async {
+    final calls = _fakeHost(tester);
+    KeepScreenOn(ValueNotifier(0), () => true).dispose();
+    await tester.pump();
+    expect(calls, ['setOn:true', 'setOn:false']);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets(
     'another platform sends nothing',
     (tester) async {

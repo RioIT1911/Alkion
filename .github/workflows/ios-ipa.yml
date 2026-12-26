@@ -1,0 +1,42 @@
+name: ios-ipa
+
+# Builds an unsigned IPA for a real iPhone. It must be signed before it can be
+# installed. Started by hand only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+
+      - name: Install dependencies
+        run: make -C app get-online FLUTTER=flutter DART=dart
+
+      - name: Build without signing
+        run: make -C app build-ios-unsigned FLUTTER=flutter DART=dart
+
+      - name: Package the IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R app/build/ios/iphoneos/Runner.app "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry Alkion-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: alkion-ios-unsigned
+          path: ${{ runner.temp }}/ipa/Alkion-unsigned.ipa
+          if-no-files-found: error

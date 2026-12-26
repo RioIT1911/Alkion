@@ -475,7 +475,8 @@ Missing, in likely order:
 
 1. Sign-in and sync: the secret store refuses iOS, and the sign-in takes it for Linux.
 2. The body figure: its renderer can run in `WKWebView`; until then "Artwork unavailable" shows.
-3. The workout notification, the screen staying on, the frame rate and battery saver.
+3. The workout and rest notifications. The screen staying on and Low Power Mode are written
+   (`ios/Runner/AppDelegate.swift`) but not yet tried on a simulator or an iPhone.
 4. A real iPhone, signing, the `supported` variant, speed, iCloud Drive. All of it is unproven. To decide
    before: whether the phone's own iCloud backup includes Alkion's data. iOS includes it unless told
    otherwise, Android is told not to, and a copied phone would share the installation identity.
